@@ -1,0 +1,10 @@
+# Віртуальне середовище
+venv/
+
+# Файли PyCharm / VSCode
+.idea/
+.vscode/
+
+# Python кеш
+__pycache__/
+*.pyc
