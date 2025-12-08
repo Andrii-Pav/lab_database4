@@ -6,7 +6,6 @@ user_routes = Blueprint('user_routes', __name__, url_prefix='/users')
 user_service = UserService()
 story_service = StoryService()
 
-
 @user_routes.route('', methods=['GET'])
 def get_all_users():
     users = user_service.get_all_users()
@@ -50,3 +49,34 @@ def get_stories_by_author(user_id):
     
     stories = story_service.get_stories_by_author(user_id)
     return jsonify(stories), 200
+
+@user_routes.route('/warnings/procedure', methods=['POST'])
+def add_warning_procedure_route():
+    data = request.json
+    if not data or 'user_id' not in data or 'warning_text' not in data:
+         return jsonify({"error": "Missing user_id or warning_text"}), 400
+
+    success = user_service.add_warning(data['user_id'], data['warning_text'])
+    if success:
+        return jsonify({"message": "Warning added via procedure"}), 201
+    else:
+        return jsonify({"error": "Failed to add warning"}), 400
+
+@user_routes.route('/follows/procedure', methods=['POST'])
+def add_follow_procedure_route():
+    data = request.json
+    if not data or 'follower' not in data or 'followee' not in data:
+        return jsonify({"error": "Missing follower or followee usernames"}), 400
+        
+    success = user_service.create_follow_via_procedure(data['follower'], data['followee'])
+    if success:
+        return jsonify({"message": "Follow created via procedure"}), 201
+    else:
+        return jsonify({"error": "Failed to create follow"}), 400
+
+@user_routes.route('/loop/procedure', methods=['POST'])
+def run_loop_procedure():
+    success = user_service.insert_nonames_loop()
+    if success:
+        return jsonify({"message": "10 Noname rows inserted"}), 201
+    return jsonify({"error": "Failed to run loop"}), 400

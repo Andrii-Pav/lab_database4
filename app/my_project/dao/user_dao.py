@@ -15,7 +15,7 @@ class UserDAO:
             )
             return conn
         except mysql.connector.Error as err:
-            print(f"Помилка з'єднання з БД: {err}")
+            print(f"{err}")
             return None
 
     def find_all(self):
@@ -28,7 +28,7 @@ class UserDAO:
             users = cursor.fetchall()
             return users
         except mysql.connector.Error as err:
-            print(f"Помилка SQL-запиту: {err}")
+            print(f"{err}")
             return []
         finally:
             cursor.close()
@@ -44,7 +44,7 @@ class UserDAO:
             user = cursor.fetchone()
             return user
         except mysql.connector.Error as err:
-            print(f"Помилка SQL-запиту: {err}")
+            print(f"{err}")
             return None
         finally:
             cursor.close()
@@ -68,7 +68,7 @@ class UserDAO:
             conn.commit()
             return cursor.lastrowid
         except mysql.connector.Error as err:
-            print(f"Помилка SQL-запиту: {err}")
+            print(f"{err}")
             conn.rollback()
             return None
         finally:
@@ -97,7 +97,7 @@ class UserDAO:
             conn.commit()
             return cursor.rowcount
         except mysql.connector.Error as err:
-            print(f"Помилка SQL-запиту: {err}")
+            print(f"{err}")
             conn.rollback()
             return 0
         finally:
@@ -114,9 +114,59 @@ class UserDAO:
             conn.commit()
             return cursor.rowcount
         except mysql.connector.Error as err:
-            print(f"Помилка SQL-запиту: {err}")
+            print(f"{err}")
             conn.rollback()
             return 0
+        finally:
+            cursor.close()
+            conn.close()
+
+    def call_add_user_warning(self, user_id, warning_text):
+        conn = self.get_db_connection()
+        if not conn:
+            return False
+        cursor = conn.cursor()
+        try:
+            cursor.callproc('sp_add_user_warning', (user_id, warning_text))
+            conn.commit()
+            return True
+        except mysql.connector.Error as err:
+            print(f"{err}")
+            conn.rollback()
+            return False
+        finally:
+            cursor.close()
+            conn.close()
+
+    def call_follow_user(self, follower_username, followee_username):
+        conn = self.get_db_connection()
+        if not conn:
+            return False
+        cursor = conn.cursor()
+        try:
+            cursor.callproc('sp_follow_by_username', (follower_username, followee_username))
+            conn.commit()
+            return True
+        except mysql.connector.Error as err:
+            print(f"{err}")
+            conn.rollback()
+            return False
+        finally:
+            cursor.close()
+            conn.close()
+
+    def call_insert_10_nonames(self):
+        conn = self.get_db_connection()
+        if not conn:
+            return False
+        cursor = conn.cursor()
+        try:
+            cursor.callproc('sp_insert_nonames')
+            conn.commit()
+            return True
+        except mysql.connector.Error as err:
+            print(f"{err}")
+            return False
         finally:
             cursor.close()
             conn.close()
